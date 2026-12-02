@@ -2,6 +2,7 @@ import express from "express";
 import {
     createOrder,
     getAllOrders,
+    getMyOrderById,
     getMyOrders,
     updateOrderStatus,
 } from "../controllers/orderController.js";
@@ -27,6 +28,7 @@ const customerOnly = (req, res, next) => {
 
 router.post("/", protect, createOrder);
 router.get("/my-orders", protect, customerOnly, getMyOrders);
+router.get("/my-orders/:id", protect, customerOnly, getMyOrderById);
 router.get("/admin/all", protect, adminOnly, getAllOrders);
 router.patch("/admin/:id/status", protect, adminOnly, updateOrderStatus);
 

@@ -332,6 +332,74 @@ export const getMyOrders = async (req, res) => {
     }
 };
 
+export const getMyOrderById = async (req, res) => {
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication required",
+            });
+        }
+
+        if (req.user.role !== "customer") {
+            return res.status(403).json({
+                success: false,
+                message: "Only customers can access this resource",
+            });
+        }
+
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order ID",
+            });
+        }
+
+        const order = await Order.findOne({ _id: id, user: req.user.userId })
+            .select(
+                "_id items deliveryAddress pricing payment.method payment.status orderStatus stockDeducted createdAt updatedAt"
+            )
+            .populate("items.pizza", "name category price imageUrl")
+            .populate("items.base", "name category price")
+            .populate("items.sauce", "name category price")
+            .populate("items.cheese", "name category price")
+            .populate("items.vegetables", "name category price")
+            .lean();
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            order: {
+                _id: order._id,
+                items: order.items,
+                deliveryAddress: order.deliveryAddress,
+                pricing: order.pricing,
+                payment: {
+                    method: order.payment?.method,
+                    status: order.payment?.status,
+                },
+                orderStatus: order.orderStatus,
+                stockDeducted: order.stockDeducted,
+                createdAt: order.createdAt,
+                updatedAt: order.updatedAt,
+            },
+        });
+    } catch (err) {
+        console.error("Get my order by ID error:", err?.message || err);
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        });
+    }
+};
+
 const ALLOWED_ORDER_STATUSES = ["Order Received", "In Kitchen", "Sent to Delivery"];
 const ALLOWED_PAYMENT_STATUSES = ["pending", "paid", "failed"];
 
