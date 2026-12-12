@@ -207,6 +207,13 @@ export const login = async (req, res) => {
             });
         }
 
+        if (typeof user.password !== "string" || !user.password) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password",
+            });
+        }
+
         const isPasswordValid = await bcrypt.compare(password, user.password);
         if (!isPasswordValid) {
             return res.status(401).json({

@@ -51,7 +51,7 @@ export const createOrder = async (req, res) => {
             });
         }
 
-        if (req.user.role !== "customer") {
+        if (req.user.role !== "customer"){
             return res.status(403).json({
                 success: false,
                 message: "Only customers can place orders",
